@@ -81,7 +81,7 @@ uv run python reset_admin.py --email admin@example.com --password "YourNewStrong
 
 ## 🌐 Remote Access & Free Hosting Guide
 
-### Option A: Local PC + Cloudflare Tunnel (Recommended for SQLite & Privacy)
+Local PC + Cloudflare Tunnel (Recommended for SQLite & Privacy)
 Run the app on the admin's PC and access it securely from anywhere (phone, home laptop) without opening router ports:
 1. Install Cloudflare `cloudflared`:
    ```bash
@@ -95,6 +95,3 @@ Run the app on the admin's PC and access it securely from anywhere (phone, home 
 3. Route your domain (e.g., `admin.el-amel-lab.com`) directly to `http://localhost:8000`.
 4. Benefit: **100% Free SSL, DDoS protection, Zero Trust access login, and persistent local SQLite on the owner's PC.**
 
-### Option B: Cloud Hosting (Render / Fly.io)
-* **Fly.io:** Excellent for SQLite. Provides a 1GB persistent volume mounted to `/app/backend/data`.
-* **Render Free Tier Warning:** Render free web services have **ephemeral disks** and spin down after 15 minutes of inactivity. **Do not use SQLite on Render Free**, as the database will reset when the instance restarts. If hosting on Render Free, configure `DATABASE_URL` in `.env` to point to a free managed PostgreSQL instance such as **Neon.tech** or **Supabase**.
