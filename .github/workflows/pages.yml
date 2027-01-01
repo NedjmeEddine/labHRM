@@ -1,0 +1,104 @@
+name: Deploy Download Page
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - "download-page/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare download page site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p _site
+          cp download-page/index.html _site/index.html
+          cp backend/app/assets/el-amel-lab-logo.png _site/logo.png
+          cp frontend/src-tauri/icons/32x32.png _site/favicon.png
+
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+
+          repo = os.environ["REPO"]
+          fallback = {
+              "version": "",
+              "published_at": "",
+              "file_name": "",
+              "download_url": f"https://github.com/{repo}/releases/latest",
+              "size_bytes": 0,
+          }
+
+          try:
+              raw = subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/releases/latest"],
+                  text=True,
+              )
+              rel = json.loads(raw)
+              assets = rel.get("assets") or []
+
+              def pick(items):
+                  for pred in (
+                      lambda a: a.get("name") == "EL-AMEL-LAB-Setup.exe",
+                      lambda a: bool(re.search(r"setup\.exe$", a.get("name", ""), re.I)),
+                      lambda a: bool(re.search(r"\.exe$", a.get("name", ""), re.I)),
+                      lambda a: bool(re.search(r"\.msi$", a.get("name", ""), re.I)),
+                  ):
+                      for a in items:
+                          if pred(a):
+                              return a
+                  return None
+
+              asset = pick(assets)
+              data = {
+                  "version": rel.get("tag_name", ""),
+                  "published_at": rel.get("published_at", ""),
+                  "file_name": asset.get("name", "") if asset else "",
+                  "download_url": asset.get("browser_download_url", rel.get("html_url", fallback["download_url"])) if asset else rel.get("html_url", fallback["download_url"]),
+                  "size_bytes": asset.get("size", 0) if asset else 0,
+              }
+          except Exception as exc:
+              print(f"Warning: could not fetch latest release metadata: {exc}")
+              data = fallback
+
+          with open("_site/release.json", "w", encoding="utf-8") as fh:
+              json.dump(data, fh, indent=2)
+          print("Generated _site/release.json:", json.dumps(data))
+          PY
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

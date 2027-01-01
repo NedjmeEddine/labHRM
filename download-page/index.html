@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Télécharger EL-AMEL LAB — Application Windows</title>
+  <meta name="description" content="Téléchargez la dernière version de l'application EL-AMEL LAB (Gestion RH & Stocks) pour Windows." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --mist: #eef5fb;
+      --brand: #005696;
+      --brand-hover: #004478;
+      --brand-deep: #002d5a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--mist) 0%, var(--bg) 320px);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 32px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(0, 45, 90, 0.06);
+    }
+
+    .logo-wrap img {
+      height: 52px;
+      width: auto;
+      display: block;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--brand-deep);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(0, 45, 90, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .os-notice {
+      display: none;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 0.94rem;
+    }
+
+    .os-notice.visible {
+      display: block;
+    }
+
+    .os-notice-actions {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid #f59e0b;
+      background: #ffffff;
+      color: var(--warn-text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #fef3c7;
+    }
+
+    .download-hero {
+      text-align: center;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--mist);
+      color: var(--brand-deep);
+      border: 1px solid #cfe2f3;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .version-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      background: var(--brand);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.08rem;
+      font-weight: 600;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 86, 150, 0.28);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .download-btn:hover {
+      background: var(--brand-hover);
+    }
+
+    .download-btn:active {
+      transform: translateY(1px);
+    }
+
+    .download-btn[aria-disabled="true"] {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .meta {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .download-started {
+      display: none;
+      margin-top: 16px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    .download-started.visible {
+      display: block;
+    }
+
+    .steps-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--brand-deep);
+      margin-bottom: 16px;
+    }
+
+    .steps {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--mist);
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .step p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .smartscreen-box {
+      margin-top: 18px;
+      background: var(--mist);
+      border: 1px solid #cfe2f3;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      color: var(--brand-deep);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .smartscreen-icon {
+      flex-shrink: 0;
+      color: var(--brand);
+      margin-top: 2px;
+    }
+
+    .smartscreen-box strong {
+      font-weight: 700;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 4px 12px;
+    }
+
+    .footer p + p {
+      margin-top: 6px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 12px 36px;
+      }
+
+      .card {
+        padding: 22px 18px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .download-btn {
+        font-size: 1rem;
+        padding: 15px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="logo-wrap">
+        <img src="./logo.png" alt="Logo EL-AMEL LAB" />
+      </div>
+      <h1>EL-AMEL LAB</h1>
+      <p class="subtitle">Gestion RH &amp; Stocks — Application Bureau Windows</p>
+    </header>
+
+    <div id="os-notice" class="os-notice" role="status">
+      <strong>Vous consultez cette page depuis un téléphone ou un autre système.</strong>
+      Cette application s'installe sur l'ordinateur <strong>Windows</strong> du laboratoire. Ouvrez simplement ce même lien sur le PC du laboratoire.
+      <div class="os-notice-actions">
+        <button id="copy-link-btn" class="copy-btn" type="button">Copier le lien de cette page</button>
+        <span id="copy-feedback" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <section class="card download-hero" aria-label="Téléchargement">
+      <div class="version-pill">
+        <span class="version-dot" aria-hidden="true"></span>
+        <span id="version-label">Chargement de la dernière version…</span>
+      </div>
+
+      <a
+        id="download-btn"
+        class="download-btn"
+        href="https://github.com/NedjmeEddine/labHRM/releases/latest"
+        rel="noopener"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Télécharger pour Windows</span>
+      </a>
+
+      <p id="release-meta" class="meta">Windows 10 / 11 (64 bits) · Installateur officiel (.exe)</p>
+
+      <div id="download-started" class="download-started" role="status">
+        <strong>Téléchargement lancé !</strong>
+        Une fois terminé, ouvrez le fichier en haut à droite de votre navigateur ou dans votre dossier <strong>Téléchargements</strong>.
+      </div>
+    </section>
+
+    <section class="card" aria-label="Guide d'installation">
+      <h2 class="steps-title">Comment installer l'application (3 étapes)</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num">1</span>
+          <div>
+            <h3>Téléchargez l'installateur</h3>
+            <p>Cliquez sur le gros bouton bleu <strong>« Télécharger pour Windows »</strong> ci-dessus.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num">2</span>
+          <div>
+            <h3>Ouvrez le fichier téléchargé</h3>
+            <p>Double-cliquez sur le fichier dans votre dossier <strong>Téléchargements</strong> et suivez les étapes à l'écran.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num">3</span>
+          <div>
+            <h3>Lancez EL-AMEL LAB</h3>
+            <p>Une icône <strong>EL-AMEL LAB</strong> apparaîtra sur votre Bureau. Connectez-vous avec vos identifiants habituels.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="smartscreen-box">
+        <svg class="smartscreen-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <div>
+          <strong>Message de sécurité Windows ?</strong><br />
+          Lors de la première installation, Windows peut afficher un écran bleu <em>« Windows a protégé votre ordinateur »</em>. C'est normal pour un logiciel privé : cliquez simplement sur <strong>« Informations complémentaires »</strong>, puis sur <strong>« Exécuter quand même »</strong>.
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p><strong>Mises à jour automatiques :</strong> une fois installée, l'application se mettra à jour directement depuis son menu <em>Paramètres</em>.</p>
+      <p>EL-AMEL LAB · Aucun compte externe requis pour le téléchargement.</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var REPO = "NedjmeEddine/labHRM";
+      var API_URL = "https://api.github.com/repos/" + REPO + "/releases/latest";
+
+      var versionLabel = document.getElementById("version-label");
+      var downloadBtn = document.getElementById("download-btn");
+      var releaseMeta = document.getElementById("release-meta");
+      var downloadStarted = document.getElementById("download-started");
+      var osNotice = document.getElementById("os-notice");
+      var copyBtn = document.getElementById("copy-link-btn");
+      var copyFeedback = document.getElementById("copy-feedback");
+
+      var ua = navigator.userAgent || "";
+      var isWindows = /Windows/i.test(ua);
+      if (!isWindows) {
+        osNotice.classList.add("visible");
+      }
+
+      copyBtn.addEventListener("click", function () {
+        var url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            copyFeedback.textContent = "Lien copié !";
+            setTimeout(function () { copyFeedback.textContent = ""; }, 2500);
+          });
+        } else {
+          window.prompt("Copiez ce lien :", url);
+        }
+      });
+
+      downloadBtn.addEventListener("click", function () {
+        downloadStarted.classList.add("visible");
+      });
+
+      function formatSize(bytes) {
+        if (!bytes || bytes <= 0) return "";
+        var mb = bytes / (1024 * 1024);
+        return mb.toFixed(1).replace(".", ",") + " Mo";
+      }
+
+      function formatDateFr(iso) {
+        if (!iso) return "";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        try {
+          return d.toLocaleDateString("fr-FR", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          });
+        } catch (e) {
+          return iso.slice(0, 10);
+        }
+      }
+
+      function pickWindowsInstaller(assets) {
+        if (!Array.isArray(assets)) return null;
+        return (
+          assets.find(function (a) { return a.name === "EL-AMEL-LAB-Setup.exe"; }) ||
+          assets.find(function (a) { return /setup\.exe$/i.test(a.name); }) ||
+          assets.find(function (a) { return /\.exe$/i.test(a.name); }) ||
+          assets.find(function (a) { return /\.msi$/i.test(a.name); }) ||
+          null
+        );
+      }
+
+      function applyRelease(info) {
+        if (!info || !info.download_url) return;
+        downloadBtn.href = info.download_url;
+        versionLabel.textContent = info.version
+          ? "Dernière version : " + info.version
+          : "Dernière version disponible";
+
+        var parts = ["Windows 10 / 11 (64 bits)"];
+        var sizeStr = formatSize(info.size_bytes);
+        if (sizeStr) parts.push(sizeStr);
+        var dateStr = formatDateFr(info.published_at);
+        if (dateStr) parts.push("Publiée le " + dateStr);
+        releaseMeta.textContent = parts.join(" · ");
+      }
+
+      // 1. Fast fallback baked at GitHub Pages deploy time (no API rate limits)
+      fetch("./release.json", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { if (data) applyRelease(data); })
+        .catch(function () {});
+
+      // 2. Live check against public GitHub Releases API so future releases show up automatically
+      fetch(API_URL, { headers: { Accept: "application/vnd.github+json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (release) {
+          if (!release) return;
+          var asset = pickWindowsInstaller(release.assets);
+          applyRelease({
+            version: release.tag_name,
+            published_at: release.published_at,
+            file_name: asset ? asset.name : "",
+            download_url: asset ? asset.browser_download_url : release.html_url,
+            size_bytes: asset ? asset.size : 0
+          });
+        })
+        .catch(function () {
+          if (versionLabel.textContent.indexOf("Chargement") !== -1) {
+            versionLabel.textContent = "Dernière version disponible";
+          }
+        });
+    })();
+  </script>
+</body>
+</html>

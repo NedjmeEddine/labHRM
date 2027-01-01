@@ -64,3 +64,17 @@ jobs:
           args: "--bundles msi,nsis"
           uploadUpdaterJson: true
           updaterJsonPreferNsis: true
+
+      - name: Upload stable Windows installer alias
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.event.inputs.tag || github.ref_name }}"
+          $installer = Get-ChildItem -Path "frontend\src-tauri\target" -Recurse -Filter "*-setup.exe" | Select-Object -First 1
+          if ($installer) {
+            Copy-Item $installer.FullName -Destination "EL-AMEL-LAB-Setup.exe" -Force
+            gh release upload $tag "EL-AMEL-LAB-Setup.exe" --clobber
+          } else {
+            Write-Warning "No NSIS setup.exe found to upload as EL-AMEL-LAB-Setup.exe"
+          }
